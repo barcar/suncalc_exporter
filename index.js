@@ -6,7 +6,7 @@ const url = require("url");
 const SunCalc = require("suncalc3");
 const dateFns = require("date-fns/startOfTomorrow");
 
-const options = require("yargs") // eslint-disable-line
+const options = require("yargs")(process.argv.slice(2))
   .option("latitude", {
     type: "number",
     description: "Latitude to calculate sun position for",
@@ -222,14 +222,19 @@ function updateGauges(latitude, longitude) {
 }
 
 function createServer(options) {
-  return function serverFunc(req, res) {
+  return async function serverFunc(req, res) {
     let parsedUrl = url.parse(req.url, true);
     if (parsedUrl.pathname == "/metrics") {
-      updateGauges(options.latitude, options.longitude);
-
-      res.writeHead(200, { "Content-Type": register.contentType });
-      res.write(register.metrics());
-      res.end();
+      try {
+        updateGauges(options.latitude, options.longitude);
+        const metrics = await register.metrics();
+        res.writeHead(200, { "Content-Type": register.contentType });
+        res.end(metrics);
+      } catch (error) {
+        console.error("Failed to collect metrics:", error);
+        res.writeHead(500);
+        res.end("Failed to collect metrics");
+      }
       return;
     }
 
