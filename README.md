@@ -3,9 +3,23 @@
 Prometheus Exporter for calculating the position of the sun. Possibly useful in
 solar installation monitoring.
 
-Uses the [suncalc](https://github.com/mourner/suncalc) library.
+Based on [suncalc_exporter](https://github.com/suprememoocow/suncalc_exporter),
+which originally used [suncalc](https://github.com/mourner/suncalc). This fork
+uses [suncalc3](https://github.com/Hypnos3/suncalc3) for additional values.
 
-## Usage
+## Docker usage
+
+1) Edit `suncalc.env` to set the latitude, longitude and port.
+
+2) build and run it
+```console
+docker build -t suncalc .
+docker run --rm --env-file suncalc.env -p 3418:3418 suncalc
+```
+
+If you change `SUNCALC_PORT`, update both port numbers in `-p` to match.
+
+## cmd tool usage
 
 ```console
 $ node index.js  --latitude -34.1 --longitude 18.1 --listen-port 2922 --help
